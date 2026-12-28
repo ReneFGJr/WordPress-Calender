@@ -10,7 +10,7 @@ A versão 1.1.0 inclui o atualizador em `calender-update.php` e consulta o GitHu
 2. Adicionar ao cabeçalho de `calender.php` a linha `Update URI: https://github.com/ReneFGJr/WordPress-Calender`.
 3. Registrar o filtro `update_plugins_github.com` com quatro argumentos também durante o WP-Cron. Comparar o arquivo recebido com `plugin_basename(__FILE__)` em `calender.php` e conferir o Update URI. Para outros plugins, devolver o valor recebido sem alterações.
 4. Consultar `https://api.github.com/repos/ReneFGJr/WordPress-Calender/releases/latest` com `wp_safe_remote_get()`, tempo limite e cache de rede. Consultar durante a verificação de atualizações. Evitar requisições ao renderizar a agenda.
-5. Exigir HTTP 200 e JSON válido. Aceitar apenas versões estáveis com tag no formato `v1.0.1`. Remover o prefixo `v` e comparar com o campo `Version` instalado usando `version_compare()`. Ignorar versões iguais ou anteriores, rascunhos e pré-lançamentos.
+5. Exigir HTTP 200 e JSON válido. Publicar sempre com o prefixo `v` (por exemplo, `v1.1.4`) para atender às instalações até 1.1.3. A partir de 1.1.4, o cliente também aceita tags como `1.1.4`. Remover o prefixo somente para comparar com o campo `Version` instalado usando `version_compare()`. Preservar a tag original na URL. Ignorar versões iguais ou anteriores, rascunhos e pré-lançamentos.
 6. Localizar em `assets` o arquivo `calender.zip`. Validar se `browser_download_url` corresponde ao endereço HTTPS esperado para o repositório e a tag. Em caso de erro ou pacote ausente, manter a instalação atual e permitir nova tentativa na próxima verificação.
 7. Devolver ao WordPress os dados abaixo para uma versão mais recente. Os valores são ilustrativos.
 

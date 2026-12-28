@@ -30,10 +30,10 @@ function calender_latest_release($refresh = false) {
 
     $release = json_decode(wp_remote_retrieve_body($response), true);
     $tag = $release['tag_name'] ?? null;
-    if (!is_string($tag) || !preg_match('/^v[0-9]+[.][0-9]+[.][0-9]+$/D', $tag)
+    if (!is_string($tag) || !preg_match('/^v?([0-9]+[.][0-9]+[.][0-9]+)$/D', $tag, $parts)
         || false !== ($release['draft'] ?? null) || false !== ($release['prerelease'] ?? null)
         || !is_array($release['assets'] ?? null)) {
-        return new WP_Error('calender_invalid', 'Resposta inválida ou versão sem tag estável no formato v1.2.3.');
+        return new WP_Error('calender_invalid', 'Resposta inválida ou versão sem tag estável no formato v1.2.3 ou 1.2.3.');
     }
 
     $package = CALENDER_REPOSITORY . "/releases/download/$tag/calender.zip";
@@ -42,7 +42,7 @@ function calender_latest_release($refresh = false) {
             continue;
         }
         $update = [
-            'version' => substr($tag, 1),
+            'version' => $parts[1],
             'url' => CALENDER_REPOSITORY . '/releases/tag/' . $tag,
             'package' => $package,
             'requires' => '5.3',
