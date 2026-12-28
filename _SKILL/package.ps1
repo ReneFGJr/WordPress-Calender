@@ -9,7 +9,7 @@ $tag = 'v' + $Matches[1]
 $buffer = [IO.MemoryStream]::new()
 $archive = [IO.Compression.ZipArchive]::new($buffer, [IO.Compression.ZipArchiveMode]::Create, $true)
 try {
-    foreach ($file in 'calender.php','calender-admin.php','calender-update.php','calender-filters.js') {
+    foreach ($file in 'calender.php','calender-admin.php','calender-update.php','calender-filters.js','calender.css') {
         [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, (Join-Path $root $file), "calender/$file")
     }
 } finally {

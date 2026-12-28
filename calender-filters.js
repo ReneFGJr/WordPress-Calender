@@ -1,4 +1,4 @@
-document.querySelectorAll('.calender').forEach(calendar => {
+document.querySelectorAll('.calender-agenda').forEach(calendar => {
     const filters = calendar.querySelector('.calender-filters');
     if (!filters) return;
 
@@ -7,17 +7,15 @@ document.querySelectorAll('.calender').forEach(calendar => {
         buttons.forEach(button => {
             const selected = button.dataset.type === type;
             button.setAttribute('aria-pressed', String(selected));
-            button.style.backgroundColor = selected ? '#1e293b' : '#fff';
-            button.style.color = selected ? '#fff' : '#1e293b';
         });
         calendar.querySelectorAll('.calender-group').forEach(group => {
             let visible = false;
             group.querySelectorAll('article[data-type]').forEach(event => {
                 const matches = !type || event.dataset.type === type;
-                event.style.display = matches ? 'flex' : 'none';
+                event.hidden = !matches;
                 if (matches) visible = true;
             });
-            group.style.display = visible ? '' : 'none';
+            group.hidden = !visible;
         });
     }
 

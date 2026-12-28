@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WordPress Calender
  * Description: Cadastro de eventos por site e agenda pública com [calender].
- * Version: 1.1.6
+ * Version: 1.1.7
  * Update URI: https://github.com/ReneFGJr/WordPress-Calender
  * Requires at least: 5.3
  * Requires PHP: 7.4
@@ -85,34 +85,39 @@ function calender_schedule($event) {
 }
 
 add_shortcode('calender', function () {
-    // O percentual no elemento interno preserva os tamanhos relativos do tema.
-    $text_style = 'display:block; font-size:70%; line-height:calc(1em + 1px); margin:0; padding:0';
+    wp_enqueue_style('calender-agenda', plugins_url('calender.css', __FILE__), [], '1.1.7');
     $events = calender_events();
     if (!$events) {
-        return '<p style="margin:0"><span style="' . $text_style . '">Nenhum evento em andamento ou previsto.</span></p>';
+        return '<div class="calender div"><p class="calender-empty"><span class="calender-text">Nenhum evento em andamento ou previsto.</span></p></div>';
     }
-    wp_enqueue_script('calender-filters', plugins_url('calender-filters.js', __FILE__), [], '1.1.2', true);
+    wp_enqueue_script('calender-filters', plugins_url('calender-filters.js', __FILE__), [], '1.1.7', true);
     $types = [];
     $months = [];
     foreach ($events as $event) {
         $types[$event->type_id] = $event;
         $months[substr($event->start_date, 0, 7)][] = $event;
     }
+    // Apenas os valores cadastrados no site s?o din?micos.
+    $colors = [];
+    foreach ($types as $type) {
+        $color = sanitize_hex_color($type->color ?? '') ?: '#555555';
+        $colors[] = sprintf('.calender .calender-color-%d { --calender-color: %s; }', $type->type_id, $color);
+    }
+    wp_add_inline_style('calender-agenda', implode("\n", $colors));
     $utc = new DateTimeZone('UTC');
     ob_start();
     ?>
-    <div class="calender">
-        <div class="calender-filters" role="group" aria-label="Filtrar por tipo de evento" hidden>
-            <div style="display:flex; flex-wrap:wrap; gap:1px .5rem; margin-bottom:1px">
+    <div class="calender div calender-agenda">
+        <div class="calender div calender-filters" role="group" aria-label="Filtrar por tipo de evento" hidden>
+            <div class="calender div calender-buttons">
                 <?php foreach (['' => null] + $types as $id => $type) : ?>
-                    <button type="button" data-type="<?php echo esc_attr($id); ?>" aria-pressed="<?php echo $type ? 'false' : 'true'; ?>"
-                        style="display:inline-flex; align-items:center; gap:.4rem; padding:.45rem .85rem; border:1px solid #94a3b8; border-radius:2rem; background:#fff; color:#1e293b; font-size:.6125rem; line-height:calc(1em + 1px); cursor:pointer">
-                        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex:none">
+                    <button class="calender-filter calender-color-<?php echo (int) $id; ?>" type="button" data-type="<?php echo esc_attr($id); ?>" aria-pressed="<?php echo $type ? 'false' : 'true'; ?>">
+                        <svg class="calender-icon" viewBox="0 0 24 24" aria-hidden="true">
                             <?php if ($type) : ?>
-                                <path fill="<?php echo esc_attr(sanitize_hex_color($type->color ?? '') ?: '#555555'); ?>" stroke="currentColor" d="M3 3h9l10 10-9 9L3 12Z"/>
-                                <circle cx="8" cy="8" r="2" fill="white" stroke="currentColor"/>
+                                <path class="calender-tag" d="M3 3h9l10 10-9 9L3 12Z"/>
+                                <circle cx="8" cy="8" r="2"/>
                             <?php else : ?>
-                                <path fill="currentColor" d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/>
+                                <path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/>
                             <?php endif; ?>
                         </svg>
                         <?php echo esc_html($type ? ($type->type_name ?? 'Sem tipo') : 'Todos'); ?>
@@ -121,28 +126,27 @@ add_shortcode('calender', function () {
             </div>
         </div>
         <?php foreach ($months as $month => $items) : ?>
-        <section class="calender-group" style="margin:0; padding:0">
-            <h2 class="calender-month" style="text-transform:uppercase; margin:0 0 1px; padding:0"><span style="<?php echo esc_attr($text_style); ?>"><?php echo esc_html(wp_date('F Y', strtotime($month . '-01 UTC'), $utc)); ?></span></h2>
+        <section class="calender-group">
+            <h2 class="calender h2 calender-month"><span class="calender-text"><?php echo esc_html(wp_date('F Y', strtotime($month . '-01 UTC'), $utc)); ?></span></h2>
             <?php foreach ($items as $event) :
-            $color = sanitize_hex_color($event->color ?? '') ?: '#555555';
             $hours = substr($event->start_time ?? '', 0, 5);
             if ($event->end_time && (!$event->end_date || $event->end_date === $event->start_date)) {
                 $hours .= ($hours ? ' até ' : 'Até ') . substr($event->end_time, 0, 5);
             }
             ?>
-            <article data-type="<?php echo (int) $event->type_id; ?>" style="display:flex; align-items:flex-start; gap:1rem; border-left:8px solid <?php echo esc_attr($color); ?>; padding:0 0 0 1rem; margin:0 0 1px">
-                <time datetime="<?php echo esc_attr($event->start_date); ?>" style="flex:none; box-sizing:border-box; display:grid; place-items:center; width:2.3rem; height:2.3rem; font-size:1.05rem; font-weight:700; line-height:calc(1em + 1px); border:1px solid currentColor; border-top:6px solid <?php echo esc_attr($color); ?>; border-radius:6px"><?php echo esc_html(substr($event->start_date, 8, 2)); ?></time>
-                <div style="min-width:0; overflow-wrap:anywhere">
-                    <span class="calender-type" style="display:block; font-size:.525rem; font-weight:300; text-transform:uppercase; letter-spacing:.06em; line-height:calc(1em + 1px); margin:0"><?php echo esc_html($event->type_name); ?></span>
-                    <h3 style="margin:0; padding:0"><span style="<?php echo esc_attr($text_style); ?>"><?php echo esc_html($event->name); ?></span></h3>
+            <article class="calender-event calender-color-<?php echo (int) $event->type_id; ?>" data-type="<?php echo (int) $event->type_id; ?>">
+                <time class="calender-day" datetime="<?php echo esc_attr($event->start_date); ?>"><?php echo esc_html(substr($event->start_date, 8, 2)); ?></time>
+                <div class="calender div calender-details">
+                    <span class="calender-type"><?php echo esc_html($event->type_name); ?></span>
+                    <h3 class="calender h3"><span class="calender-text"><?php echo esc_html($event->name); ?></span></h3>
                     <?php if ($hours !== '') : ?>
-                        <p style="margin:0; padding:0"><span style="<?php echo esc_attr($text_style); ?>"><?php echo esc_html($hours); ?></span></p>
+                        <p class="calender-hours"><span class="calender-text"><?php echo esc_html($hours); ?></span></p>
                     <?php endif; ?>
                     <?php if ($event->description !== '') : ?>
-                        <p style="margin:0; padding:0"><span style="<?php echo esc_attr($text_style); ?>"><?php echo nl2br(esc_html($event->description)); ?></span></p>
+                        <p class="calender-description"><span class="calender-text"><?php echo nl2br(esc_html($event->description)); ?></span></p>
                     <?php endif; ?>
                     <?php if ($event->url) : ?>
-                        <a style="display:block; width:fit-content; margin:0; padding:0" href="<?php echo esc_url($event->url); ?>"><span style="<?php echo esc_attr($text_style); ?>">Ver detalhes do evento</span></a>
+                        <a class="calender a" href="<?php echo esc_url($event->url); ?>"><span class="calender-text">Ver detalhes do evento</span></a>
                     <?php endif; ?>
                 </div>
             </article>

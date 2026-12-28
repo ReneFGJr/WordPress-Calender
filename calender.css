@@ -1,0 +1,121 @@
+﻿/* Tipografia e espaçamento da agenda */
+.calender.div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.calender.h1,
+.calender.h2,
+.calender.h3,
+.calender.a,
+.calender .calender-group,
+.calender p {
+    margin: 0;
+    padding: 0;
+}
+
+.calender.h1,
+.calender.h2 {
+    text-transform: uppercase;
+    margin-bottom: 1px;
+}
+
+.calender.a {
+    display: block;
+    width: fit-content;
+}
+
+/* Preserva a escala relativa dos títulos e textos do tema. */
+.calender .calender-text {
+    display: block;
+    font-size: 70%;
+    margin: 0;
+    padding: 0;
+}
+
+.calender .calender-text,
+.calender .calender-filter,
+.calender .calender-day,
+.calender .calender-type {
+    line-height: calc(1em + 1px);
+}
+
+/* Filtros */
+.calender [hidden] {
+    display: none !important;
+}
+
+.calender .calender-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px .5rem;
+    margin-bottom: 1px;
+}
+
+.calender .calender-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .45rem .85rem;
+    border: 1px solid #94a3b8;
+    border-radius: 2rem;
+    background: #fff;
+    color: #1e293b;
+    font-size: .6125rem;
+    cursor: pointer;
+}
+
+.calender .calender-filter[aria-pressed="true"] {
+    background: #1e293b;
+    color: #fff;
+}
+
+.calender .calender-icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    fill: currentColor;
+}
+
+.calender .calender-tag {
+    fill: var(--calender-color, #555555);
+    stroke: currentColor;
+}
+
+.calender .calender-icon circle {
+    fill: white;
+    stroke: currentColor;
+}
+
+/* Eventos */
+.calender .calender-event {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    border-left: 8px solid var(--calender-color, #555555);
+    padding: 0 0 0 1rem;
+    margin: 0 0 1px;
+}
+
+.calender .calender-day {
+    flex: none;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    border: 1px solid currentColor;
+    border-top: 6px solid var(--calender-color, #555555);
+    border-radius: 6px;
+}
+
+.calender .calender-type {
+    display: block;
+    font-size: .525rem;
+    font-weight: 300;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin: 0;
+}
