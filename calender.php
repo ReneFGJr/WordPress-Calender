@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WordPress Calender
  * Description: Cadastro de eventos por site e agenda pública com [calender].
- * Version: 1.1.7
+ * Version: 1.1.8
  * Update URI: https://github.com/ReneFGJr/WordPress-Calender
  * Requires at least: 5.3
  * Requires PHP: 7.4
@@ -85,12 +85,12 @@ function calender_schedule($event) {
 }
 
 add_shortcode('calender', function () {
-    wp_enqueue_style('calender-agenda', plugins_url('calender.css', __FILE__), [], '1.1.7');
+    wp_enqueue_style('calender-agenda', plugins_url('calender.css', __FILE__), [], '1.1.8');
     $events = calender_events();
     if (!$events) {
         return '<div class="calender div"><p class="calender-empty"><span class="calender-text">Nenhum evento em andamento ou previsto.</span></p></div>';
     }
-    wp_enqueue_script('calender-filters', plugins_url('calender-filters.js', __FILE__), [], '1.1.7', true);
+    wp_enqueue_script('calender-filters', plugins_url('calender-filters.js', __FILE__), [], '1.1.8', true);
     $types = [];
     $months = [];
     foreach ($events as $event) {

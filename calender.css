@@ -5,7 +5,6 @@
 }
 
 .calender.h1,
-.calender.h2,
 .calender.h3,
 .calender.a,
 .calender .calender-group,
@@ -17,7 +16,8 @@
 .calender.h1,
 .calender.h2 {
     text-transform: uppercase;
-    margin-bottom: 1px;
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
 }
 
 .calender.a {
@@ -29,7 +29,6 @@
 .calender .calender-text {
     display: block;
     font-size: 70%;
-    margin: 0;
     padding: 0;
 }
 
