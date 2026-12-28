@@ -41,6 +41,12 @@ Requires PHP: 7.4
 
 Para empacotar no PowerShell, executar `./_SKILL/package.ps1` na raiz do projeto. O script substitui o ZIP local e não publica a release.
 
+## Verificação manual a partir da versão 1.1.1
+
+Em **Eventos**, clique em **Verificar atualização do Calender** com uma conta autorizada a atualizar plugins. A função `calender_validate_update()` consulta o GitHub sem esperar o cache de 30 minutos, compara as versões e confere a resposta do filtro do WordPress. A verificação valida os metadados do ZIP, sem baixar ou instalar o pacote. Ela não força a atualização da lista de plugins do WordPress.
+
+Se houver uma versão nova, abra **Painel → Atualizações** e clique em **Verificar novamente**. Se o GitHub retornar HTTP 404, confira a visibilidade do repositório e a publicação de uma release estável.
+
 ## Ativação e testes
 
 1. Em homologação, fazer backup dos arquivos e do banco. Instalar a versão com o atualizador, cadastrar um evento e conferir a página com `[calender]`.

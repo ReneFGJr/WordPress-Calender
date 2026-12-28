@@ -3,10 +3,10 @@ defined('ABSPATH') || exit;
 
 const CALENDER_REPOSITORY = 'https://github.com/ReneFGJr/WordPress-Calender';
 
-function calender_latest_release() {
+function calender_latest_release($refresh = false) {
     $key = 'calender_latest_release_v1';
     $cached = get_site_transient($key);
-    if (false !== $cached) {
+    if (!$refresh && false !== $cached) {
         return $cached;
     }
 
@@ -18,8 +18,14 @@ function calender_latest_release() {
             'headers' => ['Accept' => 'application/vnd.github+json'],
         ]
     );
-    if (is_wp_error($response) || 200 !== wp_remote_retrieve_response_code($response)) {
-        return null;
+    if (is_wp_error($response)) {
+        return $response;
+    }
+    $status = wp_remote_retrieve_response_code($response);
+    if (200 !== $status) {
+        return new WP_Error('calender_http', $status === 404
+            ? 'GitHub HTTP 404. Verifique se existe uma versão estável publicada e acessível.'
+            : 'Falha ao consultar o GitHub. HTTP ' . (int) $status);
     }
 
     $release = json_decode(wp_remote_retrieve_body($response), true);
@@ -27,7 +33,7 @@ function calender_latest_release() {
     if (!is_string($tag) || !preg_match('/^v[0-9]+[.][0-9]+[.][0-9]+$/D', $tag)
         || false !== ($release['draft'] ?? null) || false !== ($release['prerelease'] ?? null)
         || !is_array($release['assets'] ?? null)) {
-        return null;
+        return new WP_Error('calender_invalid', 'Resposta inválida ou versão sem tag estável no formato v1.2.3.');
     }
 
     $package = CALENDER_REPOSITORY . "/releases/download/$tag/calender.zip";
@@ -45,12 +51,12 @@ function calender_latest_release() {
         // Versões que elevarem os requisitos devem informá-los nas notas da release.
         $notes = $release['body'] ?? '';
         if (!is_string($notes)) {
-            return null;
+            return new WP_Error('calender_notes', 'Notas de versão inválidas.');
         }
         foreach (['Requires at least' => 'requires', 'Requires PHP' => 'requires_php'] as $label => $field) {
             if (stripos($notes, $label . ':') !== false) {
                 if (!preg_match('/^' . $label . ':[ \t]*([0-9]+(?:[.][0-9]+){1,2})[ \t]*\r?$/mi', $notes, $match)) {
-                    return null;
+                    return new WP_Error('calender_minimum', 'Requisito inválido na publicação. Confira ' . $label . '.');
                 }
                 $update[$field] = $match[1];
             }
@@ -58,7 +64,7 @@ function calender_latest_release() {
         set_site_transient($key, $update, 30 * MINUTE_IN_SECONDS);
         return $update;
     }
-    return null;
+    return new WP_Error('calender_asset', 'O arquivo calender.zip está ausente ou possui um endereço inesperado.');
 }
 
 function calender_check_update($previous, $plugin, $file, $locales) {
@@ -76,7 +82,7 @@ function calender_check_update($previous, $plugin, $file, $locales) {
         'package' => '',
     ];
     $latest = calender_latest_release();
-    if (!$latest || !version_compare($latest['version'], $plugin['Version'], '>')
+    if (is_wp_error($latest) || !version_compare($latest['version'], $plugin['Version'], '>')
         || !is_wp_version_compatible($latest['requires'])
         || !is_php_version_compatible($latest['requires_php'])) {
         return $current;

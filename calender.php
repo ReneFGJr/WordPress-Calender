@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WordPress Calender
  * Description: Cadastro de eventos por site e agenda pública com [calender].
- * Version: 1.1.0
+ * Version: 1.1.1
  * Update URI: https://github.com/ReneFGJr/WordPress-Calender
  * Requires at least: 5.3
  * Requires PHP: 7.4

@@ -100,6 +100,49 @@ function calender_form($operation, $id = 0) {
     echo '<input type="hidden" name="id" value="' . absint($id) . '">';
 }
 
+function calender_validate_update() {
+    if (!current_user_can('update_plugins')) {
+        return new WP_Error('forbidden', 'Sem permissão para verificar atualizações.');
+    }
+    if (!is_wp_version_compatible('5.8')) {
+        return new WP_Error('wordpress', 'A atualização automática requer WordPress 5.8 ou superior.');
+    }
+    $plugin = get_plugin_data(__DIR__ . '/calender.php', false, false);
+    $release = calender_latest_release(true);
+    if (is_wp_error($release)) {
+        return $release;
+    }
+    $summary = sprintf('Versão instalada %s. Versão no GitHub %s. ', $plugin['Version'], $release['version']);
+    if (!is_wp_version_compatible($release['requires']) || !is_php_version_compatible($release['requires_php'])) {
+        return new WP_Error('requirements', $summary . sprintf('A versão publicada requer WordPress %s e PHP %s ou superiores.', $release['requires'], $release['requires_php']));
+    }
+    $offer = apply_filters('update_plugins_github.com', false, $plugin, CALENDER_PLUGIN_FILE, []);
+    $newer = version_compare($release['version'], $plugin['Version'], '>');
+    if (($offer['version'] ?? '') !== ($newer ? $release['version'] : $plugin['Version'])
+        || ($offer['package'] ?? null) !== ($newer ? $release['package'] : '')) {
+        return new WP_Error('integration', $summary . 'O filtro de atualização do WordPress não retornou o resultado esperado.');
+    }
+    return $summary . ($newer ? 'Atualização disponível. Consulte Painel → Atualizações.' : 'Nenhuma versão mais recente disponível.');
+}
+
+function calender_update_panel() {
+    if (!current_user_can('update_plugins')) {
+        return;
+    }
+    echo '<form method="post">';
+    wp_nonce_field('calender_validate', 'calender_nonce');
+    submit_button('Verificar atualização do Calender', 'secondary', 'calender_validate', false);
+    echo '</form>';
+    if (isset($_POST['calender_validate'])) {
+        check_admin_referer('calender_validate', 'calender_nonce');
+        $result = calender_validate_update();
+        $error = is_wp_error($result);
+        printf('<div class="notice notice-%s inline"><p>%s</p></div>',
+            $error ? 'error' : 'success',
+            esc_html($error ? $result->get_error_message() : $result));
+    }
+}
+
 function calender_admin() {
     global $wpdb;
     $types = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}calender_event_type ORDER BY name");
@@ -116,6 +159,7 @@ function calender_admin() {
     ?>
     <div class="wrap">
         <h1>Eventos</h1>
+        <?php calender_update_panel(); ?>
         <p>Insira <code>[calender]</code> em uma página ou publicação para exibir a agenda deste site.</p>
         <details <?php echo !$types ? 'open' : ''; ?>>
             <summary>Cadastrar tipo de evento</summary>
