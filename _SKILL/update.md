@@ -43,9 +43,9 @@ Para empacotar no PowerShell, executar `./_SKILL/package.ps1` na raiz do projeto
 
 ## Verificação manual a partir da versão 1.1.1
 
-Em **Eventos**, clique em **Verificar atualização do Calender** com uma conta autorizada a atualizar plugins. A função `calender_validate_update()` consulta o GitHub sem esperar o cache de 30 minutos, compara as versões e confere a resposta do filtro do WordPress. A verificação valida os metadados do ZIP, sem baixar ou instalar o pacote. Ela não força a atualização da lista de plugins do WordPress.
+Em **Eventos**, clique em **Verificar atualização do Calender** com uma conta autorizada a atualizar plugins. A função `calender_validate_update()` consulta o GitHub sem esperar o cache de 30 minutos, compara as versões e confere a resposta do filtro do WordPress. A verificação valida os metadados do ZIP, sem baixar ou instalar o pacote. Até a versão 1.1.4, o botão apenas consultava a oferta sem sincronizar a lista do WordPress.
 
-Se houver uma versão nova, abra **Painel → Atualizações** e clique em **Verificar novamente**. Se o GitHub retornar HTTP 404, confira a visibilidade do repositório e a publicação de uma release estável.
+Desde a versão 1.1.5, a consulta manual sincroniza a entrada do Calender em `update_plugins`, confirma a leitura e oferece um link para as atualizações da rede quando há uma versão nova. Se o GitHub retornar HTTP 404, confira a visibilidade do repositório e a publicação de uma release estável.
 
 ## Ver detalhes
 

@@ -10,8 +10,12 @@ function calender_latest_release($refresh = false) {
         return $cached;
     }
 
+    $endpoint = 'https://api.github.com/repos/ReneFGJr/WordPress-Calender/releases/latest';
+    if ($refresh) {
+        $endpoint = add_query_arg('refresh', time(), $endpoint);
+    }
     $response = wp_safe_remote_get(
-        'https://api.github.com/repos/ReneFGJr/WordPress-Calender/releases/latest',
+        $endpoint,
         [
             'timeout' => 8,
             'redirection' => 0,

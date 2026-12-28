@@ -122,7 +122,30 @@ function calender_validate_update() {
         || ($offer['package'] ?? null) !== ($newer ? $release['package'] : '')) {
         return new WP_Error('integration', $summary . 'O filtro de atualização do WordPress não retornou o resultado esperado.');
     }
-    return $summary . ($newer ? 'Atualização disponível. Consulte Painel → Atualizações.' : 'Nenhuma versão mais recente disponível.');
+    // A consulta manual também deve atualizar a lista compartilhada pela rede.
+    // Preserve os dados e o horário da última consulta dos demais plugins.
+    $state = get_site_transient('update_plugins');
+    if (!is_object($state)) {
+        $state = new stdClass();
+    }
+    $file = CALENDER_PLUGIN_FILE;
+    $entry = (object) $offer;
+    $entry->plugin = $file;
+    $entry->new_version = $entry->version;
+    unset($entry->version);
+    $bucket = $newer ? 'response' : 'no_update';
+    unset($state->response[$file], $state->no_update[$file]);
+    $state->checked[$file] = $plugin['Version'];
+    $state->{$bucket}[$file] = $entry;
+    set_site_transient('update_plugins', $state);
+
+    $saved = get_site_transient('update_plugins');
+    $registered = $saved->{$bucket}[$file] ?? null;
+    if (($registered->new_version ?? '') !== $entry->new_version
+        || ($registered->package ?? null) !== $entry->package) {
+        return new WP_Error('registration', $summary . 'O WordPress não confirmou o registro na lista de atualizações.');
+    }
+    return $summary . ($newer ? 'Atualização registrada na lista de plugins.' : 'Nenhuma versão mais recente disponível.');
 }
 
 function calender_update_panel() {
@@ -140,6 +163,10 @@ function calender_update_panel() {
         printf('<div class="notice notice-%s inline"><p>%s</p></div>',
             $error ? 'error' : 'success',
             esc_html($error ? $result->get_error_message() : $result));
+        if (!$error && isset(get_site_transient('update_plugins')->response[CALENDER_PLUGIN_FILE])) {
+            printf('<p><a class="button" href="%s">Abrir atualizações do WordPress</a></p>',
+                esc_url(network_admin_url('update-core.php')));
+        }
     }
 }
 
