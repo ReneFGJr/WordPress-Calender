@@ -91,3 +91,42 @@ function calender_check_update($previous, $plugin, $file, $locales) {
 }
 
 add_filter('update_plugins_github.com', 'calender_check_update', 10, 4);
+
+// A janela "Ver detalhes" usa uma consulta separada da verificação de versões.
+function calender_plugin_information($result, $action, $args) {
+    if ($action !== 'plugin_information' || ($args->slug ?? '') !== 'calender') {
+        return $result;
+    }
+
+    $local = get_file_data(__DIR__ . '/calender.php', [
+        'name' => 'Plugin Name',
+        'version' => 'Version',
+        'requires' => 'Requires at least',
+        'requires_php' => 'Requires PHP',
+    ]);
+    $release = calender_latest_release();
+    $published = !is_wp_error($release) && version_compare($release['version'], $local['version'], '>=');
+    $data = $published ? $release : $local;
+    $description = '<p>Cadastre, edite e exclua eventos no menu Eventos. Use <code>[calender]</code> para exibir a agenda do site por mês, com filtros por tipo.</p>';
+    $description .= '<p>Versão instalada: ' . esc_html($local['version']) . '.</p>';
+    if (is_wp_error($release)) {
+        $description .= '<p>Não foi possível consultar o GitHub. As informações exibidas são da versão instalada.</p>';
+    }
+
+    return (object) [
+        'slug' => 'calender',
+        'name' => esc_html($local['name']),
+        'external' => true,
+        'version' => $data['version'],
+        'requires' => $data['requires'],
+        'requires_php' => $data['requires_php'],
+        'homepage' => CALENDER_REPOSITORY,
+        'download_link' => $published ? $release['package'] : '',
+        'sections' => [
+            'description' => $description,
+            'changelog' => '<p><a href="' . esc_url($published ? $release['url'] : CALENDER_REPOSITORY . '/releases') . '">Consultar notas de versão no GitHub</a></p>',
+        ],
+    ];
+}
+
+add_filter('plugins_api', 'calender_plugin_information', 10, 3);

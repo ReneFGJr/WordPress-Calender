@@ -47,6 +47,12 @@ Em **Eventos**, clique em **Verificar atualização do Calender** com uma conta 
 
 Se houver uma versão nova, abra **Painel → Atualizações** e clique em **Verificar novamente**. Se o GitHub retornar HTTP 404, confira a visibilidade do repositório e a publicação de uma release estável.
 
+## Ver detalhes
+
+Desde a versão 1.1.3, o filtro `plugins_api` atende a ação `plugin_information` para o slug `calender`. A janela usa os dados da publicação no GitHub ou os dados locais se a consulta falhar. No Multisite, o plugin precisa estar carregado no contexto do painel da rede para registrar esse filtro.
+
+Ao testar uma versão, abra **Plugins → Ver detalhes** e confira o nome, a versão, os requisitos e o link para as notas. Verifique também se os detalhes de outros plugins continuam funcionando.
+
 ## Ativação e testes
 
 1. Em homologação, fazer backup dos arquivos e do banco. Instalar a versão com o atualizador, cadastrar um evento e conferir a página com `[calender]`.
