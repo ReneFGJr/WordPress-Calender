@@ -4,7 +4,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $buffer = [IO.MemoryStream]::new()
 $archive = [IO.Compression.ZipArchive]::new($buffer, [IO.Compression.ZipArchiveMode]::Create, $true)
 try {
-    foreach ($file in 'calender.php','calender-admin.php','calender-update.php') {
+    foreach ($file in 'calender.php','calender-admin.php','calender-update.php','calender-filters.js') {
         [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, (Join-Path $root $file), "calender/$file")
     }
 } finally {

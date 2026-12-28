@@ -45,6 +45,8 @@ O plugin deve permitir que o administrador habilite ou desabilite atualizações
 
 ## Agenda pública
 
+Mostrar mês e tipo em caixa alta. Usar fonte pequena e leve para o tipo, junto ao título. No topo, oferecer o filtro Todos e uma etiqueta colorida por tipo presente na agenda. O arquivo calender-filters.js controla cada agenda separadamente e oculta meses vazios. Sem JavaScript, manter os eventos visíveis.
+
 Inserir `[calender]` em um bloco de shortcode de uma página ou publicação. Agrupar pelo mês e ano de início, com um subtítulo por grupo. Mostrar apenas o dia de início em um quadro à esquerda do texto e usar borda lateral de 8 px na cor do tipo. Exibir nome, tipo, horários do dia inicial, descrição e link quando preenchidos. Ordenar por data inicial, hora inicial e ID.
 
 Usar a data de hoje no fuso horário configurado no WordPress, obtida com `current_time('Y-m-d')`. Aplicar o filtro abaixo com parâmetros do site e da data atual.
